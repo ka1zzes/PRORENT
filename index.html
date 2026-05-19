@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProRent Equipment | Прокат техники</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- АВТОРИЗАЦИЯ -->
+<div id="authModal" class="auth-overlay">
+    <div class="auth-card">
+        <h2>🔧 ProRent</h2>
+        <p>Прокат техники | Система учёта</p>
+        <input type="text" id="loginName" placeholder="Логин">
+        <input type="password" id="loginPass" placeholder="Пароль">
+        <button onclick="doLogin()">Войти в систему</button>
+        <div class="auth-hint">admin / admin123</div>
+    </div>
+</div>
+
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="mainApp" style="display: none;">
+    <div class="app">
+        <!-- ЛЕВОЕ МЕНЮ -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>🔧 ProRent</h1>
+                <p>Прокат техники</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <span class="nav-icon">📊</span>
+                    <span>Главная</span>
+                </div>
+                <div class="nav-item" onclick="showSection('clients')">
+                    <span class="nav-icon">👥</span>
+                    <span>Клиенты</span>
+                </div>
+                <div class="nav-item" onclick="showSection('equipment')">
+                    <span class="nav-icon">🔧</span>
+                    <span>Техника</span>
+                </div>
+                <div class="nav-item" onclick="showSection('rentals')">
+                    <span class="nav-icon">📅</span>
+                    <span>Аренда</span>
+                </div>
+                <div class="nav-item" onclick="showSection('analytics')">
+                    <span class="nav-icon">📈</span>
+                    <span>Аналитика</span>
+                </div>
+                <div class="nav-item" onclick="showSection('about')">
+                    <span class="nav-icon">ℹ️</span>
+                    <span>О компании</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <span>👤 Администратор</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+        </aside>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <main class="main">
+            <div class="top-bar">
+                <span>🔧 ProRent Equipment — управление прокатом техники</span>
+            </div>
+
+            <div class="container">
+                <!-- ГЛАВНАЯ -->
+                <div id="section-dashboard">
+                    <div class="stats-grid" id="statsBlock"></div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💰 Формула расчёта аренды</h3>
+                        </div>
+                        <div class="info-box">
+                            <div class="formula">📐 Стоимость аренды = (Цена за день) × (Количество дней)</div>
+                            <div class="formula">⚠️ Штраф за просрочку = (Цена за день) × (Дни просрочки) × 1,5</div>
+                            <p><strong>📌 Пример:</strong> Перфоратор 500₽/день, аренда на 5 дней = 2500₽.<br>
+                            При просрочке на 2 дня → штраф: 500 × 2 × 1,5 = 1500₽. Итого: 4000₽.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- КЛИЕНТЫ -->
+                <div id="section-clients" style="display:none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>👥 Список клиентов</h3>
+                            <button class="btn-primary" onclick="openClientModal()">+ Добавить</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="clientsTable">
+                                <thead>
+                                    <tr><th>ID</th><th>ФИО</th><th>Телефон</th><th>Email</th><th>Действия</th></tr>
+                                </thead>
+                                <tbody id="clientsList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТЕХНИКА -->
+                <div id="section-equipment" style="display:none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔧 Список техники</h3>
+                            <button class="btn-primary" onclick="openEquipmentModal()">+ Добавить</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="equipmentTable">
+                                <thead>
+                                    <tr><th>ID</th><th>Название</th><th>Цена/день</th><th>Категория</th><th>Статус</th><th>Действия</th></tr>
+                                </thead>
+                                <tbody id="equipmentList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- АРЕНДА -->
+                <div id="section-rentals" style="display:none">
+                    <div class="card">
+                        <h3>📝 Новая аренда</h3>
+                        <div class="rental-form">
+                            <select id="rentalClient"><option value="">Клиент</option></select>
+                            <select id="rentalEquipment"><option value="">Техника</option></select>
+                            <input type="date" id="rentalStart">
+                            <input type="date" id="rentalEnd">
+                            <button class="btn-primary" onclick="createRental()">Оформить</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>⏳ Активные аренды</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="activeRentalsTable">
+                                <thead><tr><th>Клиент</th><th>Техника</th><th>Период</th><th>Сумма</th><th>Действия</th></tr></thead>
+                                <tbody id="activeRentalsList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📜 История аренд</h3>
+                            <button class="btn-secondary" onclick="clearHistory()">🗑️ Очистить историю</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="historyRentalsTable">
+                                <thead><tr><th>Клиент</th><th>Техника</th><th>Период</th><th>Сумма</th><th>Штраф</th><th>Итого</th></tr></thead>
+                                <tbody id="historyRentalsList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- АНАЛИТИКА -->
+                <div id="section-analytics" style="display:none">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 Доходы по категориям техники</h3>
+                            <button class="btn-primary" onclick="updateChart()">Обновить график</button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart" height="400"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- О КОМПАНИИ -->
+                <div id="section-about" style="display:none">
+                    <div class="card">
+                        <h2>🔧 О компании ProRent Equipment</h2>
+                        <p>ProRent Equipment — профессиональная компания по прокату строительной, садовой и промышленной техники. Работаем с 2015 года. Более 2000 довольных клиентов.</p>
+                        <h3>Что мы предлагаем:</h3>
+                        <ul>
+                            <li>Строительный инструмент (перфораторы, бетономешалки, шлифмашины)</li>
+                            <li>Садовую технику (газонокосилки, триммеры, культиваторы)</li>
+                            <li>Электронику и оборудование для мероприятий</li>
+                            <li>Спецтехнику: мини-экскаваторы, погрузчики</li>
+                        </ul>
+                        <div class="features-grid">
+                            <div class="feature">✅ Бесплатная доставка от 3 дней</div>
+                            <div class="feature">✅ Залог от 0% для постоянных клиентов</div>
+                            <div class="feature">✅ Штраф за просрочку — 1.5% в день</div>
+                            <div class="feature">✅ Круглосуточная поддержка</div>
+                        </div>
+                        <h3>Контакты:</h3>
+                        <p>📞 +7 (831) 123-45-67<br>📧 prorent@prorent.ru<br>📍 г. Нижний Новгород, ул. Большая Покровская, 48</p>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <p>© 2026 ProRent Equipment — Система учёта проката техники</p>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<!-- МОДАЛЬНЫЕ ОКНА -->
+<div id="clientModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="clientModalTitle">➕ Добавить клиента</h3>
+            <span class="close-modal" onclick="closeClientModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <input type="text" id="clientName" placeholder="ФИО *">
+            <input type="text" id="clientPhone" placeholder="Телефон">
+            <input type="email" id="clientEmail" placeholder="Email">
+            <input type="hidden" id="clientId">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeClientModal()">Отмена</button>
+            <button class="btn-primary" onclick="saveClient()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div id="equipmentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="equipmentModalTitle">➕ Добавить технику</h3>
+            <span class="close-modal" onclick="closeEquipmentModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <input type="text" id="equipName" placeholder="Название *">
+            <input type="number" id="equipRate" placeholder="Цена за день *">
+            <select id="equipCategory">
+                <option value="Строительная">Строительная</option>
+                <option value="Садовая">Садовая</option>
+                <option value="Электроника">Электроника</option>
+                <option value="Спецтехника">Спецтехника</option>
+            </select>
+            <input type="hidden" id="equipId">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeEquipmentModal()">Отмена</button>
+            <button class="btn-primary" onclick="saveEquipment()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
