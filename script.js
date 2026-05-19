@@ -8,7 +8,7 @@ let chart = null;
 function doLogin() {
     let login = document.getElementById('loginName').value;
     let pass = document.getElementById('loginPass').value;
-    if (login === 'admin' && pass === 'admin123') {
+    if (login === '123' && pass === '1234') {
         sessionStorage.setItem('auth', '1');
         document.getElementById('authModal').style.display = 'none';
         document.getElementById('mainApp').style.display = 'block';
