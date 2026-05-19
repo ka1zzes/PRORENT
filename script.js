@@ -15,7 +15,7 @@ function doLogin() {
         loadData();
         renderAll();
     } else {
-        alert('Неверный логин или пароль!\n\nИспользуйте: admin / admin123');
+        alert('Неверный логин или пароль!\n\nИспользуйте: 123 / 1234');
     }
 }
 
